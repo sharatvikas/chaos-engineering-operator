@@ -21,6 +21,23 @@ This operator makes chaos experiments:
 
 ---
 
+## How It Fits Together
+
+```mermaid
+flowchart LR
+    U["kubectl apply / chaosctl"] --> CR["ChaosExperiment CR"]
+    CR --> C["Controller<br/>phase state machine · cron scheduler · dry-run"]
+    C --> S["safety<br/>preflight guards + Prometheus SLO gates"]
+    S <--> P[("Prometheus")]
+    C --> F["faults<br/>pod/container kill · CPU/memory stress ·<br/>netem delay · iptables partition · DNS"]
+    F --> T["Target pods<br/>(label selector × percent × mode)"]
+    C --> R["reporting"]
+    R --> CM[("ConfigMap<br/>audit history")]
+    R --> SL["Slack webhook"]
+```
+
+---
+
 ## Custom Resources
 
 ### ChaosExperiment
@@ -110,37 +127,25 @@ Safety is layered: cheap static guards run first (they never call out to
 Prometheus, so they never "fail open"), then live SLO gates gate both the
 start and the entire duration of the experiment.
 
-```
-Experiment Starts (Pending → PreflightCheck)
-       │
-       ▼
-┌───────────────────────────┐
-│ Static preflight guards    │
-│  • namespace denylist      │  ← kube-system, chaos-system, … are protected
-│  • min-healthy-replicas    │  ← block if fault would drop below N healthy
-└────────────┬──────────────┘
-             │ pass
-             ▼
-┌───────────────────────────┐
-│ Prometheus SLO gates       │  ← SLOBurnRate / ErrorRate / Availability
-│  (blocks start if breached)│     + arbitrary PromQL gates
-└────────────┬──────────────┘
-             │ pass
-             ▼
-┌───────────────────────────┐
-│ Fault injection (Running)  │  ← target selection: label selector × %  × mode
-└────────────┬──────────────┘
-             │
-             ├── SLO gates re-polled every requeue while Running
-             │      └── breached? → HALT + AUTO-ROLLBACK → Aborted
-             │
-             ▼
-┌───────────────────────────┐
-│ Duration elapsed → Rollback│  ← Injector.Rollback removes all artifacts
-└────────────┬──────────────┘
-             │
-             ▼
-      Cooldown → Completed
+```mermaid
+stateDiagram-v2
+    [*] --> Pending
+    Pending --> PreflightCheck
+    state PreflightCheck {
+        [*] --> StaticGuards
+        StaticGuards: Static guards (no network calls)<br/>namespace denylist · min-healthy-replicas
+        StaticGuards --> SLOGates: pass
+        SLOGates: Prometheus SLO gates<br/>burn rate · error rate · availability · PromQL
+    }
+    PreflightCheck --> Aborted: guard or gate fails
+    PreflightCheck --> Running: all pass
+    Running: Running<br/>inject fault into selected pods<br/>(label selector × percent × mode)
+    Running --> Running: re-poll SLO gates every requeue
+    Running --> Aborted: SLO breached → halt + auto-rollback
+    Running --> Cooldown: duration elapsed → rollback
+    Cooldown --> Completed
+    Aborted --> [*]
+    Completed --> [*]
 ```
 
 - **Fail-safe on selection errors:** if preflight target selection errors while
@@ -197,6 +202,7 @@ The `demo/` directory runs the operator end-to-end on a real Kubernetes cluster 
 
 ```bash
 # Requires a Kubernetes cluster (e.g. kind). Full step-by-step in demo/README.md.
+kind create cluster --name sre-platform
 docker build -t chaos-operator:demo . && kind load docker-image chaos-operator:demo --name sre-platform
 kubectl create namespace chaos-demo
 kubectl apply -f config/crd/chaosexperiment.yaml

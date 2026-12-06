@@ -50,11 +50,6 @@ spec:
               containerPort: 8081
               protocol: TCP
           env:
-            - name: ANTHROPIC_API_KEY
-              valueFrom:
-                secretKeyRef:
-                  name: {{ include "chaos-operator.fullname" . }}-credentials
-                  key: anthropic-api-key
             - name: OPERATOR_NAMESPACE
               valueFrom:
                 fieldRef:
