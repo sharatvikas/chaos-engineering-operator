@@ -58,7 +58,7 @@ rules:
     resources: ["events"]
     verbs: ["create", "patch"]
 
-  # ConfigMaps + Secrets — for storing experiment state and reading credentials
+  # ConfigMaps — for storing experiment state
   - apiGroups: [""]
     resources: ["configmaps"]
     verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]

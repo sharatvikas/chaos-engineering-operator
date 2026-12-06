@@ -35,11 +35,9 @@ the run described here.
 docker build -t chaos-operator:demo .
 kind load docker-image chaos-operator:demo --name sre-platform
 
-# 2. Install CRD + create namespace + dummy credentials secret
+# 2. Install CRD + create namespace
 kubectl create namespace chaos-demo
 kubectl apply -f config/crd/chaosexperiment.yaml
-kubectl create secret generic chaos-operator-credentials -n chaos-demo \
-  --from-literal=anthropic-api-key=dummy-not-used-in-demo
 
 # 3. Deploy the operator (Prometheus gate -> in-cluster kube-prometheus)
 helm install chaos-operator ./helm/chaos-operator -n chaos-demo \
@@ -67,10 +65,6 @@ kubectl logs -n chaos-demo deploy/chaos-operator -f
   2. `setPhase` never stamped `status.endTime` on the `Running -> Cooldown`
      transition, so `handleCooldown` reset the cooldown clock every reconcile
      and the experiment was stranded in `Cooldown`, never reaching `Completed`.
-- There is no `ANTHROPIC_API_KEY` in this environment. The PodKill happy path
-  does not depend on the LLM, so it runs fully. LLM-backed reporting/analysis
-  (if wired) would fail without a real key — a dummy secret value is supplied
-  only so the pod can start.
 - The `SLOBurnRate` gate issues a live query to in-cluster Prometheus. The
   demo target exports no `job:request_error_rate` metric, so the query returns
   no data and the gate evaluates as "within threshold" (safe) — the experiment
