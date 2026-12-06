@@ -155,9 +155,9 @@ func TestEvaluateSchedule_RequeueAfterIsSet(t *testing.T) {
 
 func TestValidateSchedule_ValidExpressions(t *testing.T) {
 	valid := []string{
-		"0 3 * * SAT",     // Weekly
-		"0 */6 * * *",     // Every 6 hours
-		"30 2 1 * *",      // Monthly
+		"0 3 * * SAT",      // Weekly
+		"0 */6 * * *",      // Every 6 hours
+		"30 2 1 * *",       // Monthly
 		"0 12 * * MON-FRI", // Weekdays at noon
 	}
 	for _, expr := range valid {
@@ -170,7 +170,7 @@ func TestValidateSchedule_ValidExpressions(t *testing.T) {
 func TestValidateSchedule_InvalidCron(t *testing.T) {
 	invalid := []string{
 		"not a cron",
-		"99 * * * *",  // minute out of range
+		"99 * * * *", // minute out of range
 		"",
 	}
 	for _, expr := range invalid {

@@ -58,11 +58,11 @@ type GateSnapshot struct {
 
 // SLOSnapshot captures key SLO metrics sampled during experiment window.
 type SLOSnapshot struct {
-	ErrorRatePct      float64 `json:"error_rate_pct"`
-	AvailabilityPct   float64 `json:"availability_pct"`
-	P99LatencyMs      float64 `json:"p99_latency_ms,omitempty"`
-	BurnRateMultiple  float64 `json:"burn_rate_multiple,omitempty"`
-	ErrorBudgetUsed   float64 `json:"error_budget_used_pct,omitempty"`
+	ErrorRatePct     float64 `json:"error_rate_pct"`
+	AvailabilityPct  float64 `json:"availability_pct"`
+	P99LatencyMs     float64 `json:"p99_latency_ms,omitempty"`
+	BurnRateMultiple float64 `json:"burn_rate_multiple,omitempty"`
+	ErrorBudgetUsed  float64 `json:"error_budget_used_pct,omitempty"`
 }
 
 // Reporter produces and distributes ExperimentReports.
@@ -159,9 +159,10 @@ func (r *Reporter) PostToSlack(ctx context.Context, report *ExperimentReport) er
 	}
 
 	color := "#36a64f" // green = success
-	if report.Outcome == "Aborted" {
+	switch report.Outcome {
+	case "Aborted":
 		color = "#ff9900" // orange = aborted by safety gate
-	} else if report.Outcome == "Failed" {
+	case "Failed":
 		color = "#ff0000" // red = unexpected failure
 	}
 
@@ -243,7 +244,7 @@ func (r *Reporter) PostToSlack(ctx context.Context, report *ExperimentReport) er
 	if err != nil {
 		return fmt.Errorf("post to slack: %w", err)
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 
 	if resp.StatusCode != http.StatusOK {
 		b, _ := io.ReadAll(resp.Body)

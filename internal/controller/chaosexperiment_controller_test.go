@@ -105,7 +105,7 @@ func TestReconcile_NotFound(t *testing.T) {
 	if err != nil {
 		t.Fatalf("expected no error for missing resource, got %v", err)
 	}
-	if result.Requeue {
+	if !result.IsZero() {
 		t.Error("expected no requeue for missing resource")
 	}
 }
@@ -293,7 +293,7 @@ func TestReconcile_CompletedIsTerminal(t *testing.T) {
 	}
 
 	// Completed is terminal — no requeue
-	if result.Requeue || result.RequeueAfter != 0 {
+	if !result.IsZero() {
 		t.Error("Completed experiment should not requeue")
 	}
 }
@@ -308,7 +308,7 @@ func TestReconcile_AbortedIsTerminal(t *testing.T) {
 		t.Fatalf("reconcile error: %v", err)
 	}
 
-	if result.Requeue || result.RequeueAfter != 0 {
+	if !result.IsZero() {
 		t.Error("Aborted experiment should not requeue")
 	}
 }

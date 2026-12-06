@@ -1,0 +1,6 @@
+version: "2"
+linters:
+  settings:
+    errcheck:
+      # CLI table output to stdout; a failed write has nowhere to be reported.
+      exclude-functions: [fmt.Fprintf, fmt.Fprintln, fmt.Fprint]
