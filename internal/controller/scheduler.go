@@ -6,10 +6,11 @@
 //
 // Schedule syntax: standard 5-field cron (minute hour dom month dow)
 // Example:
-//   schedule:
-//     cron: "0 3 * * SAT"        # Every Saturday at 03:00 UTC
-//     timezone: "America/Denver"  # Optional timezone
-//     suspend: false             # Set true to pause without deleting
+//
+//	schedule:
+//	  cron: "0 3 * * SAT"        # Every Saturday at 03:00 UTC
+//	  timezone: "America/Denver"  # Optional timezone
+//	  suspend: false             # Set true to pause without deleting
 package controller
 
 import (

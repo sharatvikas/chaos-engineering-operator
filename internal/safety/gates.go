@@ -184,7 +184,7 @@ func (g *GateChecker) instantQuery(ctx context.Context, query string) (float64, 
 	if err != nil {
 		return 0, fmt.Errorf("prometheus request failed: %w", err)
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 
 	if resp.StatusCode != http.StatusOK {
 		return 0, fmt.Errorf("prometheus returned status %d", resp.StatusCode)

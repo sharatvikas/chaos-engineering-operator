@@ -13,7 +13,7 @@ var (
 	GroupVersion = schema.GroupVersion{Group: "chaos.sharatvikas.io", Version: "v1alpha1"}
 
 	// SchemeBuilder is used to add functions to the scheme
-	SchemeBuilder = &scheme.Builder{GroupVersion: GroupVersion}
+	SchemeBuilder = &scheme.Builder{GroupVersion: GroupVersion} //nolint:staticcheck // kubebuilder scaffold; migrate when kubebuilder does
 
 	// AddToScheme adds the types in this group-version to the given scheme.
 	AddToScheme = SchemeBuilder.AddToScheme
